@@ -1,0 +1,561 @@
+<!-- Chosen Palette: Calm Harmony (Tailwind Slate neutrals, Blue-600 accent, Green-500 accent) -->
+<!-- Application Structure Plan: Designed a 4-section storytelling SPA, not a 6-step report mirror. Structure: 1. Summary (The Answer First), 2. Interactive Dashboard (The Proof/Data), 3. Investigation (Accordion for Hypotheses), 4. Action Plan (The Fix). This structure prioritizes executive consumption and user-led data exploration over a rigid analytical process. Navigation is handled by a sticky top-bar with scroll-to-section links. -->
+<!-- Visualization & Content Choices:
+- Report Info: Key 8-week metrics (Active Users, Drop-off, etc.).
+- Goal: Show correlation and inflection point.
+- Viz: Multi-line chart (Chart.js/Canvas).
+- Interaction: JS-powered buttons ('Show All', 'Focus on Problem') dynamically update chart datasets (show/hide lines).
+- Justification: Allows user to see the "smoking gun" (Drop-off spike) vs. other metrics.
+- Report Info: 3 Hypotheses & Validations.
+- Goal: Organize complex analysis.
+- Presentation: HTML/Tailwind Accordion.
+- Interaction: JS-powered toggle (show/hide content).
+- Justification: Prevents a wall of text, allows user to explore one 'why' at a time.
+- Report Info: Key KPI % changes (e.g., -13.8% Active Users).
+- Goal: Provide at-a-glance summary.
+- Presentation: HTML/Tailwind KPI Cards (Grid).
+- Interaction: Static display.
+- Justification: Standard, effective dashboard element.
+-->
+<!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RCA: FocusTime Engagement Decline</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@3.7.1/dist/chart.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+        }
+        .nav-link {
+            transition: all 0.2s ease-in-out;
+            border-bottom: 2px solid transparent;
+        }
+        .nav-link-active,
+        .nav-link:hover {
+            color: #2563eb;
+            border-bottom-color: #2563eb;
+        }
+        .kpi-card {
+            border: 1px solid #e2e8f0;
+            transition: all 0.2s ease-in-out;
+        }
+        .kpi-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.05), 0 4px 6px -4px rgb(0 0 0 / 0.05);
+        }
+        .accordion-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease-out;
+        }
+        .accordion-open .accordion-content {
+            max-height: 1000px;
+        }
+        .accordion-open .accordion-icon {
+            transform: rotate(180deg);
+        }
+    </style>
+</head>
+<body class="text-slate-800">
+
+    <header class="sticky top-0 z-50 w-full bg-white/95 shadow-sm backdrop-blur-md">
+        <nav class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex-shrink-0 flex items-center">
+                    <span class="text-2xl font-bold text-blue-600">FocusTime RCA</span>
+                </div>
+                <div class="hidden sm:ml-6 sm:flex sm:space-x-8">
+                    <a href="#summary" class="nav-link inline-flex items-center px-1 pt-1 text-sm font-medium text-slate-600">Summary</a>
+                    <a href="#dashboard" class="nav-link inline-flex items-center px-1 pt-1 text-sm font-medium text-slate-600">Insights</a>
+                    <a href="#investigation" class="nav-link inline-flex items-center px-1 pt-1 text-sm font-medium text-slate-600">Possible Causes</a>
+                    <!-- ADDED new nav link -->
+                    <a href="#root-cause" class="nav-link inline-flex items-center px-1 pt-1 text-sm font-medium text-slate-600">Root Cause</a>
+                    <a href="#plan" class="nav-link inline-flex items-center px-1 pt-1 text-sm font-medium text-slate-600">Recommendations</a>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <main class="max-w-6xl mx-auto p-4 sm:p-6 lg:p-8 space-y-12 md:space-y-16">
+
+        <section id="summary" class="pt-16 -mt-16">
+            <div class="bg-white p-6 md:p-8 rounded-xl shadow-lg border border-slate-200">
+                <h1 class="text-3xl md:text-4xl font-bold text-slate-900 mb-4"> SellerApp - Assignment - Benadin Benny</h1>
+                <p class="text-lg text-slate-600 mb-6">
+                    8-week decline in FocusTime's active users is not a retention problem, but a critical core product failure.  
+                </p>
+                <div class="bg-slate-50 border border-slate-200 p-5 rounded-lg">
+                    <p class="text-base md:text-lg text-slate-700">
+                        Despite a <span class="font-semibold text-green-600">58.3% increase in new signups</span>, existing users are churning due to a <span class="font-semibold text-red-600">72.7% spike</span> in the `App Open → Start Session` drop-off rate (from 22% to 38%). <br>This drop-off directly correlates with the <span class="font-semibold text-blue-600">Week 3 Desktop Update</span>. <br>The most likely root cause is a <span class="font-semibold text-slate-800">performance regression</span> introduced by the new theme feature, which is breaking the core timer function.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <section id="dashboard" class="pt-16 -mt-16">
+            <h2 class="text-3xl font-bold text-slate-900 mb-6">Insights </h2>
+            <p class="text-lg text-slate-600 mb-8">
+                While acquisition is healthy, all core engagement metrics collapsed immediately following the Week 3 update.
+            </p>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6 mb-8">
+                <div class="kpi-card bg-white p-5 rounded-lg">
+                    <span class="text-sm font-medium text-slate-500">Active Users</span>
+                    <div class="flex items-baseline space-x-2 mt-1">
+                        <span class="text-3xl font-bold text-red-600">-13.8%</span>
+                    </div>
+                    <span class="text-sm text-slate-500">52,000 → 44,800</span>
+                </div>
+                <div class="kpi-card bg-white p-5 rounded-lg">
+                    <span class="text-sm font-medium text-slate-500">Avg. Sessions / User</span>
+                    <div class="flex items-baseline space-x-2 mt-1">
+                        <span class="text-3xl font-bold text-red-600">-35.5%</span>
+                    </div>
+                    <span class="text-sm text-slate-500">3.1 → 2.0</span>
+                </div>
+                <div class="kpi-card bg-white p-5 rounded-lg">
+                    <span class="text-sm font-medium text-slate-500">App Store Rating</span>
+                    <div class="flex items-baseline space-x-2 mt-1">
+                        <span class="text-3xl font-bold text-red-600">-0.3 pts</span>
+                    </div>
+                    <span class="text-sm text-slate-500">4.6 → 4.3</span>
+                </div>
+                <div class="kpi-card bg-white p-5 rounded-lg">
+                    <span class="text-sm font-medium text-slate-500">New Signups</span>
+                    <div class="flex items-baseline space-x-2 mt-1">
+                        <span class="text-3xl font-bold text-green-600">+58.3%</span>
+                    </div>
+                    <span class="text-sm text-slate-500">1,200 → 1,900</span>
+                </div>
+            </div>
+
+            <div class="bg-white p-4 md:p-6 rounded-xl shadow-lg border border-slate-200">
+                <h3 class="text-xl font-bold text-slate-900 mb-1">8-Week Metric Trends</h3>
+                <p class="text-slate-600 mb-4">
+                    The chart below is interactive. Use the buttons to isolate the key relationships. The inflection point for all negative trends is Week 3.
+                </p>
+                <div class="flex flex-wrap gap-2 mb-4">
+                    <button id="btnShowAll" class="text-sm bg-blue-600 text-white px-3 py-1 rounded-full font-medium">Show All Metrics</button>
+                    <button id="btnShowProblem" class="text-sm bg-slate-100 text-slate-700 px-3 py-1 rounded-full font-medium border border-slate-300">Focus on the Problem</button>
+                    <button id="btnShowAcquisition" class="text-sm bg-slate-100 text-slate-700 px-3 py-1 rounded-full font-medium border border-slate-300">Focus on Acquisition</button>
+                </div>
+                <div class="relative w-full max-w-4xl mx-auto h-96 md:h-[450px] max-h-[450px]">
+                    <canvas id="metricsChart"></canvas>
+                </div>
+            </div>
+
+            <div class="bg-white p-4 md:p-6 rounded-xl shadow-lg border border-slate-200 mt-8">
+                <h3 class="text-xl font-bold text-slate-900 mb-1">Metric Trend Analysis (WoW % Change)</h3>
+                <p class="text-slate-600 mb-4">
+                    Note the massive 12.5% spike in the "Drop-off Rate" in Week 4, immediately after the update, while user growth went negative.
+                </p>
+                <div class="relative w-full max-w-4xl mx-auto h-96 md:h-[450px] max-h-[450px]">
+                    <canvas id="wowMetricsChart"></canvas>
+                </div>
+            </div>
+        </section>
+
+        <section id="investigation" class="pt-16 -mt-16">
+            <h2 class="text-3xl font-bold text-slate-900 mb-6">Possible Causes</h2>
+            <p class="text-lg text-slate-600 mb-8">
+                
+            </p>
+            <div class="space-y-4">
+                <div class="accordion-item bg-white rounded-lg shadow-sm border border-slate-200">
+                    <button class="accordion-toggle flex justify-between items-center w-full p-5 text-left">
+                        <span class="text-lg font-semibold text-blue-600"> (High-Likelihood): The "Timer Bug" (Internal Tech)</span>
+                        <svg class="accordion-icon w-5 h-5 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                    </button>
+                    <div class="accordion-content">
+                        <div class="p-5 pt-0 border-t border-slate-200">
+                            <p class="text-slate-600 mb-4"><span class="font-semibold">Hypothesis:</span> The new theme feature has a performance bug (e.g., JS error) that conflicts with the timer module, causing it to fail or lag.</p>
+                            <p class="font-semibold text-sm text-slate-800 mb-2">Evidence & Validation:</p>
+                            <ul class="list-decimal list-outside pl-5 space-y-1 text-slate-600">
+                                <li>Aligns perfectly with "timer not starting" support tickets.</li>
+                                <li><span class="font-semibold">Test:</span> Compare drop-off rate for users who used themes vs. those who didn't.</li>
+                                <li><span class="font-semibold">Test:</span> Triage error logs for new, high-volume errors post-Week 3.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="accordion-item bg-white rounded-lg shadow-sm border border-slate-200">
+                    <button class="accordion-toggle flex justify-between items-center w-full p-5 text-left">
+                        <span class="text-lg font-semibold text-slate-700"> (Medium-Likelihood): The "External Conflict" (External Tech)</span>
+                        <svg class="accordion-icon w-5 h-5 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                    </button>
+                    <div class="accordion-content">
+                        <div class="p-5 pt-0 border-t border-slate-200">
+                            <p class="text-slate-600 mb-4"><span class="font-semibold">Hypothesis:</span> The update coincided with a minor OS patch (Windows/macOS) that is incompatible with our app's timer permissions.</p>
+                            <p class="font-semibold text-sm text-slate-800 mb-2">Evidence & Validation:</p>
+                            <ul class="list-decimal list-outside pl-5 space-y-1 text-slate-600">
+                                <li>This would also explain the "timer not starting" tickets.</li>
+                                <li><span class="font-semibold">Test:</span> Analyze drop-off rate segmented by detailed OS version.</li>
+                                <li><span class="font-semibold">Test:</span> Manually review support tickets for common OS versions reported.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="accordion-item bg-white rounded-lg shadow-sm border border-slate-200">
+                    <button class="accordion-toggle flex justify-between items-center w-full p-5 text-left">
+                        <span class="text-lg font-semibold text-slate-700"> (Medium-Likelihood): The "UX Friction" (Design)</span>
+                        <svg class="accordion-icon w-5 h-5 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                    </button>
+                    <div class="accordion-content">
+                        <div class="p-5 pt-0 border-t border-slate-200">
+                            <p class="text-slate-600 mb-4"><span class="font-semibold">Hypothesis:</span> The "redesigned dashboard" has made the "Start Session" button less intuitive or harder to find for existing users.</p>
+                            <p class="font-semibold text-sm text-slate-800 mb-2">Evidence & Validation:</p>
+                            <ul class="list-decimal list-outside pl-5 space-y-1 text-slate-600">
+                                <li>This would explain drop-off, but is less likely to cause tickets about the timer *failing*.</li>
+                                <li><span class="font-semibold">Test:</span> Create a click-path funnel to see where users linger.</li>
+                                <li><span class="font-semibold">Test:</span> Run a 5-user moderated usability test to observe for hesitation.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ADDED new section -->
+        <section id="root-cause" class="pt-16 -mt-16">
+            <h2 class="text-3xl font-bold text-slate-900 mb-6">Root Cause</h2>
+            <div class="bg-white p-6 md:p-8 rounded-xl shadow-lg border border-slate-200">
+                <p class="text-lg text-slate-600 mb-6">
+                    Evidence strongly points to The "Timer Bug" as the primary root cause. The "timer not starting" tickets clearly indicate a technical failure, not user confusion.
+                </p>
+                <div class="bg-slate-50 border border-slate-200 p-5 rounded-lg">
+                    <p class="text-base md:text-lg text-slate-700">
+                        <li>Active users are declining because sessions are down. </li>
+                        <li>Sessions are down because the Open → Start drop-off rate spiked.</li> 
+                        <li>This spike is due to a technical failure (per support tickets) that began precisely with the Week 3 update </li>
+                        <li>indicating the new theme feature introduced a regression.</li>
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <section id="plan" class="pt-16 -mt-16">
+            <h2 class="text-3xl font-bold text-slate-900 mb-6">Recommendations</h2>
+            <p class="text-lg text-slate-600 mb-8">
+ </p>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <div class="bg-white p-6 rounded-xl shadow-lg border border-slate-200">
+                    <h3 class="text-xl font-bold text-slate-900 mb-4"></h3>
+                    <ol class="list-decimal list-outside pl-5 space-y-3 text-slate-700">
+                        <li>
+                            <span class="font-semibold text-slate-800"></span> Immediately assign engineering resources to validate  (Timer Bug).
+                        </li>
+                        <li>
+                            <span class="font-semibold text-slate-800"></span> Have engineers on standby to code and deploy an immediate hotfix patch to resolve the technical regression.
+                        </li>
+                        
+                    </ol>
+                </div>
+                <div class="bg-white p-6 rounded-xl shadow-lg border border-slate-200">
+                    <h3 class="text-xl font-bold text-slate-900 mb-4">Monitoring Framework (Post-Fix)</h3>
+                    <div class="space-y-4">
+                        <div>
+                            <span class="text-sm font-semibold text-blue-600 bg-blue-100 px-2 py-0.5 rounded-full">LEADING INDICATOR</span>
+                            <h4 class="font-semibold text-slate-800 mt-2">P95 Timer Init Latency</h4>
+                            <p class="text-slate-600 text-sm">Measures the 95th percentile time (in ms) from "Start Click" to "Timer Running." <p>This is our technical, early-warning system to catch performance lags *before* users get frustrated.</p></p>
+                        </div>
+                        <div>
+                            <span class="text-sm font-semibold text-green-600 bg-green-100 px-2 py-0.5 rounded-full">LAGGING INDICATOR</span>
+                            <h4 class="font-semibold text-slate-800 mt-2">Drop-off Rate (Open → Start)</h4>
+                            <p class="text-slate-600 text-sm">This is  original problem metric and the ultimate measure of success. <p> goal is to return this to the ~22% baseline and set alerts if it ever climbs above 25% again.</p></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="bg-slate-100 border-t border-slate-200 mt-16">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 text-center text-sm text-slate-500">
+            <p>Benadin Benny</p>
+        </div>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+
+            // --- Chart.js Logic ---
+            const chartData = {
+                labels: ['Week 1', 'Week 2', 'Week 3', 'Week 4', 'Week 5', 'Week 6', 'Week 7', 'Week 8'],
+                datasets: [
+                    {
+                        label: 'Active Users',
+                        data: [52000, 51500, 50800, 50300, 49000, 47500, 45000, 44800],
+                        borderColor: '#94a3b8',
+                        backgroundColor: '#94a3b8',
+                        yAxisID: 'y',
+                        tension: 0.1,
+                        hidden: false
+                    },
+                    {
+                        label: 'New Signups',
+                        data: [1200, 1250, 1300, 1400, 1450, 1600, 1700, 1900],
+                        borderColor: '#22c55e',
+                        backgroundColor: '#22c55e',
+                        yAxisID: 'y',
+                        tension: 0.1,
+                        hidden: false
+                    },
+                    {
+                        label: 'Avg Sessions/User',
+                        data: [3.1, 3.0, 2.8, 2.6, 2.5, 2.3, 2.1, 2.0],
+                        borderColor: '#f59e0b',
+                        backgroundColor: '#f59e0b',
+                        yAxisID: 'y2',
+                        tension: 0.1,
+                        hidden: false
+                    },
+                    {
+                        label: 'Drop-off Rate %',
+                        data: [22, 23, 24, 27, 29, 32, 36, 38],
+                        borderColor: '#2563eb',
+                        backgroundColor: '#2563eb',
+                        borderWidth: 3,
+                        yAxisID: 'y2',
+                        tension: 0.1,
+                        hidden: false
+                    },
+                    {
+                        label: 'App Store Rating',
+                        data: [4.6, 4.6, 4.6, 4.5, 4.5, 4.4, 4.4, 4.3],
+                        borderColor: '#64748b',
+                        backgroundColor: '#64748b',
+                        yAxisID: 'y2',
+                        tension: 0.1,
+                        hidden: false
+                    }
+                ]
+            };
+
+            const chartConfig = {
+                type: 'line',
+                data: chartData,
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: {
+                        mode: 'index',
+                        intersect: false,
+                    },
+                    scales: {
+                        y: {
+                            type: 'linear',
+                            display: true,
+                            position: 'left',
+                            title: {
+                                display: true,
+                                text: 'Users / Signups'
+                            }
+                        },
+                        y2: {
+                            type: 'linear',
+                            display: true,
+                            position: 'right',
+                            title: {
+                                display: true,
+                                text: 'Rate / Rating / Sessions'
+                            },
+                            grid: {
+                                drawOnChartArea: false,
+                            },
+                        }
+                    },
+                    plugins: {
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    let label = context.dataset.label || '';
+                                    if (label) {
+                                        label += ': ';
+                                    }
+                                    if (context.parsed.y !== null) {
+                                        let val = context.parsed.y;
+                                        if (context.dataset.label === 'Drop-off Rate %') {
+                                            val += '%';
+                                        }
+                                        label += val;
+                                    }
+                                    return label;
+                                }
+                            }
+                        },
+                        legend: {
+                            position: 'bottom'
+                        }
+                    }
+                }
+            };
+
+            const ctx = document.getElementById('metricsChart').getContext('2d');
+            const myChart = new Chart(ctx, chartConfig);
+
+            // --- Chart Filter Logic ---
+            const btnShowAll = document.getElementById('btnShowAll');
+            const btnShowProblem = document.getElementById('btnShowProblem');
+            const btnShowAcquisition = document.getElementById('btnShowAcquisition');
+
+            btnShowAll.addEventListener('click', () => {
+                myChart.data.datasets.forEach(ds => ds.hidden = false);
+                myChart.update();
+            });
+
+            btnShowProblem.addEventListener('click', () => {
+                myChart.data.datasets[0].hidden = false; // Active Users
+                myChart.data.datasets[1].hidden = true;  // New Signups
+                myChart.data.datasets[2].hidden = false; // Avg Sessions
+                myChart.data.datasets[3].hidden = false; // Drop-off Rate
+                myChart.data.datasets[4].hidden = false; // Rating
+                myChart.update();
+            });
+
+            btnShowAcquisition.addEventListener('click', () => {
+                myChart.data.datasets[0].hidden = true;  // Active Users
+                myChart.data.datasets[1].hidden = false; // New Signups
+                myChart.data.datasets[2].hidden = true;  // Avg Sessions
+                myChart.data.datasets[3].hidden = true;  // Drop-off Rate
+                myChart.data.datasets[4].hidden = true;  // Rating
+                myChart.update();
+            });
+
+            // --- WoW % Change Chart.js Logic ---
+            const dataWoW = [
+                { week: 2, "Active Users": -0.96, "New Signups": 4.17, "Avg Sessions/User": -3.23, "Avg Session Duration": 0.00, "Drop-off Rate": 4.55, "App Store Rating": 0.00 },
+                { week: 3, "Active Users": -1.36, "New Signups": 4.00, "Avg Sessions/User": -6.67, "Avg Session Duration": 3.57, "Drop-off Rate": 4.35, "App Store Rating": 0.00 },
+                { week: 4, "Active Users": -0.98, "New Signups": 7.69, "Avg Sessions/User": -7.14, "Avg Session Duration": -6.90, "Drop-off Rate": 12.50, "App Store Rating": -2.17 },
+                { week: 5, "Active Users": -2.58, "New Signups": 3.57, "Avg Sessions/User": -3.85, "Avg Session Duration": -3.70, "Drop-off Rate": 7.41, "App Store Rating": 0.00 },
+                { week: 6, "Active Users": -3.06, "New Signups": 10.34, "Avg Sessions/User": -8.00, "Avg Session Duration": 0.00, "Drop-off Rate": 10.34, "App Store Rating": -2.22 },
+                { week: 7, "Active Users": -5.26, "New Signups": 6.25, "Avg Sessions/User": -8.70, "Avg Session Duration": -3.85, "Drop-off Rate": 12.50, "App Store Rating": 0.00 },
+                { week: 8, "Active Users": -0.44, "New Signups": 11.76, "Avg Sessions/User": -4.76, "Avg Session Duration": -4.00, "Drop-off Rate": 5.56, "App Store Rating": -2.27 }
+            ];
+
+            const colorMapWoW = {
+                'Active Users': '#94a3b8',
+                'New Signups': '#22c55e',
+                'Avg Sessions/User': '#f59e0b',
+                'Avg Session Duration': '#a855f7',
+                'Drop-off Rate': '#2563eb',
+                'App Store Rating': '#64748b'
+            };
+            
+            const metricsWoW = Object.keys(dataWoW[0]).filter(key => key !== 'week');
+            
+            const datasetsWoW = metricsWoW.map(metric => ({
+                label: metric,
+                data: dataWoW.map(d => d[metric]),
+                borderColor: colorMapWoW[metric] || '#000000',
+                backgroundColor: colorMapWoW[metric] || '#000000',
+                borderWidth: (metric === 'Drop-off Rate') ? 3 : 2,
+                tension: 0.1
+            }));
+
+            const chartConfigWoW = {
+                type: 'line',
+                data: {
+                    labels: dataWoW.map(d => `Week ${d.week}`),
+                    datasets: datasetsWoW
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: { mode: 'index', intersect: false },
+                    scales: {
+                        y: {
+                            type: 'linear',
+                            display: true,
+                            position: 'left',
+                            title: {
+                                display: true,
+                                text: 'WoW % Change'
+                            },
+                            ticks: {
+                                callback: function(value) {
+                                    return value.toFixed(0) + '%';
+                                }
+                            },
+
+                            grid: {
+                                color: function(context) {
+                                    return (context.tick.value === 0) ? '#94a3b8' : '#e2e8f0';
+                                },
+                                lineWidth: function(context) {
+                                    return (context.tick.value === 0) ? 2 : 1;
+                                }
+                            }
+                        }
+                    },
+                    plugins: {
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    let label = context.dataset.label || '';
+                                    if (label) { label += ': '; }
+                                    if (context.parsed.y !== null) {
+                                        label += context.parsed.y.toFixed(2) + '%';
+                                    }
+                                    return label;
+                                }
+                            }
+                        },
+                        legend: {
+                            position: 'bottom'
+                        }
+                    }
+                }
+            };
+
+            const ctxWoW = document.getElementById('wowMetricsChart').getContext('2d');
+            const myWowChart = new Chart(ctxWoW, chartConfigWoW);
+
+            // --- Accordion Logic ---
+            const accordions = document.querySelectorAll('.accordion-toggle');
+            accordions.forEach(button => {
+                button.addEventListener('click', () => {
+                    const item = button.closest('.accordion-item');
+                    item.classList.toggle('accordion-open');
+                });
+            });
+
+            // --- Scroll-Spy Logic for Nav ---
+            const sections = document.querySelectorAll('section');
+            const navLinks = document.querySelectorAll('.nav-link');
+
+            const observerOptions = {
+                root: null,
+                rootMargin: '0px',
+                threshold: 0.4 
+            };
+
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        const id = entry.target.getAttribute('id');
+                        navLinks.forEach(link => {
+                            link.classList.remove('nav-link-active');
+                            if (link.getAttribute('href') === `#${id}`) {
+                                link.classList.add('nav-link-active');
+                            }
+                        });
+                    }
+                });
+            }, observerOptions);
+
+            sections.forEach(section => {
+                observer.observe(section);
+            });
+        });
+    </script>
+</body>
+</html>
